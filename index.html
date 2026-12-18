@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>2027 대학 입학 도우미 · 입결 참고 &amp; 장학금 계산 &amp; 체크리스트</title>
+<meta name="description" content="전년도 70% 컷으로 지원 권역을 참고하고, 2027학년도 국가장학금 5구간으로 학기당 실납부금을 계산하고, 입학 준비 할 일을 체크하세요. 입력한 정보는 내 기기에만 저장됩니다." />
+<meta name="theme-color" content="#0D6E4F" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="입학 도우미" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="shell">
+
+  <header class="app-head">
+    <div class="brand-row">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 4 21.5 8.6 12 13.2 2.5 8.6 12 4Z" fill="#fff"/><path d="M6.8 10.8v3.6c1.3 1.4 3.1 2.1 5.2 2.1s3.9-.7 5.2-2.1v-3.6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 9.4v3.9" stroke="#FFE0A3" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </span>
+      <span class="eyebrow">대학알리미 · 어디가(대교협) 공시 기준</span>
+      <span class="pill">무료 · 로그인 없음</span>
+    </div>
+    <h1 class="app-title">2027 대학 입학 도우미</h1>
+    <p class="app-sub">전년도 입결 참고 · 2027 국가장학금 가~마 5구간 · 입학 준비 체크리스트</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="화면 선택">
+    <button class="tab" id="tab-cut" role="tab" aria-selected="true" aria-controls="view-cut" data-view="cut">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6" stroke="currentColor" stroke-width="2"/><path d="m15.4 15.4 4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <span>입결 참고</span>
+    </button>
+    <button class="tab" id="tab-calc" role="tab" aria-selected="false" aria-controls="view-calc" data-view="calc">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="3" width="15" height="18" rx="3" stroke="currentColor" stroke-width="2"/><path d="M8 7.5h8M8.5 12h2m3 0h2M8.5 16.5h2m3 0h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>장학금 계산</span>
+    </button>
+    <button class="tab" id="tab-check" role="tab" aria-selected="false" aria-controls="view-check" data-view="check">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="m8 12.3 2.7 2.7L16 9.7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>체크리스트</span>
+    </button>
+  </nav>
+
+  <!-- 처음 방문자를 위한 3단계 안내 -->
+  <section class="guide" id="guide" aria-label="사용 안내">
+    <div class="guide-head">
+      <strong>이렇게 쓰면 돼요</strong>
+      <button class="guide-close" id="guideClose" type="button">숨기기</button>
+    </div>
+    <ol class="guide-steps">
+      <li><span class="gs-no">1</span><span class="gs-body"><b>입결 참고</b> 내 점수로 전년도 70% 컷과 비교해요</span></li>
+      <li><span class="gs-no">2</span><span class="gs-body"><b>장학금 계산</b> 대학을 누르면 등록금·생활비까지 계산해요</span></li>
+      <li><span class="gs-no">3</span><span class="gs-body"><b>체크리스트</b> 할 일을 체크해요 · 내 폰에만 안전 저장</span></li>
+    </ol>
+  </section>
+
+  <main id="main">
+
+    <!-- ===================== ① 입결 참고 ===================== -->
+    <section class="view" id="view-cut" role="tabpanel" aria-labelledby="tab-cut">
+      <div class="view-head">
+        <h2 class="view-title">전년도 입결 참고 찾기</h2>
+        <p class="view-sub">전년도 70% 컷과 내 점수를 비교한 <b>참고 권역</b>이에요</p>
+      </div>
+
+      <section class="card find-card">
+        <div class="field">
+          <div class="field-label">
+            <label for="scoreRange">내 수능 백분위 평균</label>
+            <span class="val-pill" id="scorePill">86점</span>
+          </div>
+          <div class="slider">
+            <input type="range" id="scoreRange" min="50" max="100" step="1" value="86" aria-describedby="scoreScale" />
+            <div class="scale" id="scoreScale"><span>50</span><span>100</span></div>
+          </div>
+          <p class="field-hint">국어·수학·탐구 백분위의 단순 평균을 넣어 보세요. 영어·한국사는 대학별 반영 방식이 달라 제외했어요.</p>
+        </div>
+
+        <div class="soft-div"></div>
+
+        <div class="field">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6" stroke="#A79E92" stroke-width="2"/><path d="m15.4 15.4 4 4" stroke="#A79E92" stroke-width="2.2" stroke-linecap="round"/></svg>
+            <input type="search" id="searchInput" placeholder="대학 · 학과 검색 (예: 숭실 컴퓨터)" aria-label="대학·학과 검색" autocomplete="off" />
+          </div>
+
+          <div class="frow">
+            <span class="flabel">지역</span>
+            <div class="chips" id="regionChips" role="group" aria-label="지역 필터">
+              <button class="chip sm" type="button" data-region="전체" aria-pressed="true">전체</button>
+              <button class="chip sm" type="button" data-region="서울" aria-pressed="false">서울</button>
+              <button class="chip sm" type="button" data-region="경기·인천" aria-pressed="false">경기·인천</button>
+              <button class="chip sm" type="button" data-region="지방" aria-pressed="false">지방</button>
+            </div>
+          </div>
+          <div class="frow">
+            <span class="flabel">계열</span>
+            <div class="chips" id="catChips" role="group" aria-label="계열 필터">
+              <button class="chip sm" type="button" data-cat="전체" aria-pressed="true">전체</button>
+              <button class="chip sm" type="button" data-cat="인문" aria-pressed="false">인문</button>
+              <button class="chip sm" type="button" data-cat="자연" aria-pressed="false">자연</button>
+              <button class="chip sm" type="button" data-cat="공학" aria-pressed="false">공학</button>
+              <button class="chip sm" type="button" data-cat="예체능" aria-pressed="false">예체능</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="list-head">
+        <div class="lh-title">지원 가능 대학·학과 <span class="lh-count" id="listCount">0곳</span></div>
+        <div class="legend">
+          <span class="lg"><i class="dot"></i>내 점수</span>
+          <span class="lg"><i class="tick"></i>70% 컷</span>
+        </div>
+      </div>
+
+      <div class="card list-card" id="programList"></div>
+      <p class="empty" id="emptyMsg" hidden>조건에 맞는 대학·학과가 없어요. 검색어나 필터를 바꿔 보세요.</p>
+
+      <div class="source-note">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4.5" width="16" height="15" rx="3" stroke="#0D6E4F" stroke-width="1.8"/><path d="M8 9.5h8M8 13h5" stroke="#0D6E4F" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <div>
+          <div class="sn-title">2026학년도 공시 기준 · 대입정보포털 어디가</div>
+          <div class="sn-desc">70% 컷 = 최종 등록자 성적의 70% 지점 백분위 · 합격 확률이 아닙니다</div>
+        </div>
+      </div>
+      <p class="foot-note">※ 참고 권역은 전년도 결과와 내 점수의 단순 비교예요<br />원서 접수 전 대학 입학처의 최신 모집요강을 꼭 확인하세요</p>
+    </section>
+
+    <!-- ===================== ② 장학금 계산 ===================== -->
+    <section class="view" id="view-calc" role="tabpanel" aria-labelledby="tab-calc" hidden>
+      <div class="view-head">
+        <h2 class="view-title">2027 대학 입학 · 장학금 계산기</h2>
+        <p class="view-sub">등록금에서 2027학년도 국가장학금을 빼 <b>학기당 실납부금</b>을 계산해요</p>
+      </div>
+
+      <section class="card input-card">
+        <div class="field">
+          <div class="field-label"><label for="univName">대학명</label><span class="hint">① 탭에서 대학을 누르면 자동 입력</span></div>
+          <div class="inputbox">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9.5 12 5l9 4.5L12 14 3 9.5Z" stroke="#0D6E4F" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.5 11.8v4.6c1.4 1.5 3.2 2.3 5.5 2.3s4.1-.8 5.5-2.3v-4.6" stroke="#0D6E4F" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input type="text" id="univName" placeholder="대학명을 입력하세요" list="univList" autocomplete="off" />
+            <datalist id="univList"></datalist>
+          </div>
+          <p class="applied-info" id="appliedInfo" hidden></p>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span class="lbl">구분</span></div>
+          <div class="seg" role="group" aria-label="대학 구분">
+            <button class="seg-item on" type="button" data-type="private" aria-pressed="true">사립 · 수도권 국립</button>
+            <button class="seg-item" type="button" data-type="national" aria-pressed="false">지방 국립대 전액장학금</button>
+          </div>
+          <p class="field-hint" id="typeHint">일반 국가장학금(Ⅰ유형·다자녀)으로 계산해요. 수도권 국립대는 전액장학금 대상이 아니에요.</p>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <label for="tuitionRange">한 학기 등록금</label>
+            <span class="val-pill" id="tuitionPill">432만 원</span>
+          </div>
+          <div class="slider">
+            <input type="range" id="tuitionRange" min="50" max="1000" step="1" value="432" />
+            <div class="scale"><span>50만 원</span><span>1,000만 원</span></div>
+          </div>
+          <div class="inline-input">
+            <label for="tuitionInput">직접 입력</label>
+            <input type="number" id="tuitionInput" min="1" max="3000" step="1" inputmode="numeric" value="432" />
+            <span>만 원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span class="lbl">가구 유형</span></div>
+          <div class="chips" id="householdChips" role="group" aria-label="가구 유형">
+            <button class="chip" type="button" data-household="multi12" aria-pressed="true">다자녀 첫째·둘째</button>
+            <button class="chip" type="button" data-household="multi3" aria-pressed="false">다자녀 셋째 이상</button>
+            <button class="chip" type="button" data-household="general" aria-pressed="false">일반 가구</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span class="lbl">예상 구간</span>
+            <button class="link-btn" id="incomeToggle" type="button" aria-expanded="false" aria-controls="incomePanel">
+              <span id="incomeToggleLabel">내 구간 모르겠어요</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9.5 6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <div class="range-grid" id="bandGrid" role="group" aria-label="학자금 지원구간">
+            <button class="range-btn" type="button" data-band="기초" aria-pressed="false">기초<br /><small>·차상위</small></button>
+            <button class="range-btn" type="button" data-band="가" aria-pressed="false">가</button>
+            <button class="range-btn on" type="button" data-band="나" aria-pressed="true">나</button>
+            <button class="range-btn" type="button" data-band="다" aria-pressed="false">다</button>
+            <button class="range-btn" type="button" data-band="라" aria-pressed="false">라</button>
+            <button class="range-btn" type="button" data-band="마" aria-pressed="false">마</button>
+          </div>
+          <div class="helper" id="bandHelper">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.15" fill="currentColor"/></svg>
+            <span id="bandHelperText">나 구간 · 연간 국가장학금 505만 원</span>
+          </div>
+
+          <!-- 30초 간이 계산 (평소 접힘) -->
+          <div class="accordion" id="incomePanel" hidden>
+            <div class="acc-inner">
+              <p class="acc-guide">부모 합산 소득과 재산으로 <b>학자금 지원구간</b>을 간단히 추정해요. 소득·재산이 바뀌면 바로 다시 계산돼요.</p>
+              <div class="mini-grid">
+                <label class="mini-field">
+                  <span>부모 합산 세전 월소득</span>
+                  <input type="number" id="incIncome" inputmode="numeric" min="0" step="10" placeholder="예: 420" />
+                  <em>만 원</em>
+                </label>
+                <label class="mini-field">
+                  <span>일반·금융 재산 합계</span>
+                  <input type="number" id="incAsset" inputmode="numeric" min="0" step="100" placeholder="예: 12000" />
+                  <em>만 원</em>
+                </label>
+                <label class="mini-field">
+                  <span>금융기관 부채</span>
+                  <input type="number" id="incDebt" inputmode="numeric" min="0" step="100" placeholder="예: 2000" />
+                  <em>만 원</em>
+                </label>
+              </div>
+              <div class="mini-kids">
+                <span>자녀 수</span>
+                <div class="chips" id="kidsChips" role="group" aria-label="자녀 수">
+                  <button class="chip sm" type="button" data-kids="1" aria-pressed="false">1명</button>
+                  <button class="chip sm on" type="button" data-kids="2" aria-pressed="true">2명</button>
+                  <button class="chip sm" type="button" data-kids="3" aria-pressed="false">3명 이상</button>
+                </div>
+              </div>
+              <div class="mini-result" id="incomeResult" hidden>
+                <div class="mr-row"><span>월 소득인정액</span><b id="incomeAmount">-</b></div>
+                <p class="mr-detail" id="incomeDetail"></p>
+                <p class="mr-band" id="incomeBand"></p>
+              </div>
+              <p class="acc-note">※ 재산은 기본재산액 6,900만 원을 빼고 연 4.17%를 월로 나눠 반영했어요. 자녀가 3명 이상이면 1명당 40만 원을 뺍니다. <b>참고용 추정치이며 공식 조사 결과와 다를 수 있습니다.</b></p>
+              <p class="privacy-note">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="1.9"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+                입력한 모든 정보(점수·소득·재산·체크리스트)는 본인 기기(브라우저)에만 저장되며, 외부 서버나 제3자에게 전송·활용·유출되지 않습니다.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="result-card" id="resultCard" aria-live="polite">
+        <div class="rc-top">
+          <span class="rc-label">학기당 예상 실납부금</span>
+          <span class="rc-badge" id="resultBadge">나 구간 · 다자녀 첫째·둘째</span>
+        </div>
+        <div class="rc-amount">
+          <span class="approx">약</span><span class="num" id="resultMain">0</span><span class="unit">만 원</span>
+        </div>
+        <div class="rc-divider"></div>
+        <div class="rc-row"><span>원래 등록금</span><b id="rowTuition">0만 원</b></div>
+        <div class="rc-row grant"><span>국가장학금</span><b id="rowGrant">− 0만 원</b></div>
+        <div class="rc-annual"><span>연간 본인 부담</span><b id="rowAnnual">약 0만 원</b></div>
+        <div class="rc-extra" id="rcExtra" hidden>
+          <div class="rc-row"><span>월 예상 추가 지출 (주거+생활비)</span><b id="rowMonthlyExtra">0만 원</b></div>
+          <div class="rc-row total"><span>1년 총예상 비용</span><b id="rowYearTotal">0만 원</b></div>
+        </div>
+      </section>
+
+      <!-- 주거·생활비 토글 -->
+      <section class="card housing-card">
+        <div class="switch-row">
+          <div class="switch-text">
+            <strong>주거 · 생활비까지 같이 계산하기</strong>
+            <span>기숙사·자취·생활비를 더해 1년 총비용을 봐요</span>
+          </div>
+          <button class="switch" id="housingSwitch" type="button" role="switch" aria-checked="false" aria-controls="housingPanel" aria-label="주거·생활비 함께 계산">
+            <span class="knob"></span>
+          </button>
+        </div>
+        <div class="housing-panel" id="housingPanel" hidden>
+          <div class="field">
+            <div class="field-label"><span class="lbl">주거 형태</span><span class="hint">금액은 직접 고칠 수 있어요</span></div>
+            <div class="chips" id="housingChips" role="group" aria-label="주거 형태">
+              <button class="chip" type="button" data-housing="0" aria-pressed="false">통학 0원</button>
+              <button class="chip" type="button" data-housing="35" aria-pressed="true">기숙사 월 35만</button>
+              <button class="chip" type="button" data-housing="60" aria-pressed="false">자취 월 60만</button>
+            </div>
+            <div class="inline-input">
+              <label for="housingInput">월 주거비</label>
+              <input type="number" id="housingInput" min="0" max="300" step="1" inputmode="numeric" value="35" />
+              <span>만 원</span>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label">
+              <label for="livingRange">한 달 생활비</label>
+              <span class="val-pill" id="livingPill">50만 원</span>
+            </div>
+            <div class="slider">
+              <input type="range" id="livingRange" min="0" max="150" step="5" value="50" />
+              <div class="scale"><span>0</span><span>150만 원</span></div>
+            </div>
+            <div class="inline-input">
+              <label for="livingInput">직접 입력</label>
+              <input type="number" id="livingInput" min="0" max="500" step="5" inputmode="numeric" value="50" />
+              <span>만 원</span>
+            </div>
+          </div>
+          <div class="housing-summary" id="housingSummary">
+            <div><span>월 예상 추가 지출</span><b id="hMonthly">85만 원</b></div>
+            <div><span>1년 총예상 비용</span><b id="hYear">0만 원</b></div>
+            <p>본인부담 등록금 2학기 + 주거·생활비 12개월 기준이에요.</p>
+          </div>
+        </div>
+      </section>
+
+      <p class="foot-note" id="calcNote">※ 기숙사비·교내 장학금은 별도 · 실제 구간은 심사 후 확정돼요<br />국가장학금은 등록금 필수경비 범위 안에서 지원됩니다</p>
+    </section>
+
+    <!-- ===================== ③ 체크리스트 ===================== -->
+    <section class="view" id="view-check" role="tabpanel" aria-labelledby="tab-check" hidden>
+      <div class="view-head">
+        <h2 class="view-title">입학 준비 체크리스트</h2>
+        <p class="view-sub">체크한 상태는 이 기기에 자동 저장돼요</p>
+      </div>
+
+      <section class="card progress-card">
+        <div class="pg-top">
+          <span class="pg-count"><b id="doneCount">0</b> / <span id="totalCount">7</span> 완료</span>
+          <span class="pg-pct" id="progressPct">0%</span>
+        </div>
+        <div class="pg-bar"><div class="pg-fill" id="progressFill" style="width:0%"></div></div>
+        <div class="pg-next" id="nextTask">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>다음 할 일 · <b id="nextTaskText">부모님(가구원) 정보제공 동의</b></span>
+        </div>
+      </section>
+
+      <section class="card list-card todo-card" id="todoList"></section>
+
+      <form class="add-form" id="addForm" autocomplete="off">
+        <input type="text" id="addInput" maxlength="60" placeholder="직접 항목 추가 (예: 입학식 일정 확인)" aria-label="추가할 체크리스트 항목" />
+        <button type="submit" class="btn ghost small">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          추가
+        </button>
+      </form>
+      <button class="link-btn small reset-btn" id="resetChecklist" type="button" hidden>기본 항목으로 되돌리기</button>
+
+      <div class="actions">
+        <button class="btn primary" id="installBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v10.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="m7.5 11 4.5 4.5L16.5 11" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19.5h14" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
+          홈 화면에 앱으로 설치하기
+        </button>
+      </div>
+
+      <p class="privacy-note standalone">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="1.9"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        입력한 모든 정보(점수·소득·재산·체크리스트)는 본인 기기(브라우저)에만 저장되며, 외부 서버나 제3자에게 전송·활용·유출되지 않습니다.
+      </p>
+      <p class="foot-note">로그인·회원가입이 없고, 광고·분석 도구도 넣지 않았어요<br /><a class="foot-link" href="privacy.html">개인정보처리방침 보기</a></p>
+    </section>
+  </main>
+
+  <footer class="app-foot">
+    <span>2027 대학 입학 도우미 · 참고용</span>
+    <span class="dot-sep">·</span>
+    <a href="privacy.html">개인정보처리방침</a>
+    <span class="dot-sep">·</span>
+    <button class="link-btn" id="showGuide" type="button" hidden>사용 안내 보기</button>
+  </footer>
+</div>
+
+<!-- 토스트 -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 설치 안내 모달 -->
+<div class="modal" id="installModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <h3 id="installTitle">홈 화면에 앱으로 설치하기</h3>
+    <div id="installBody"></div>
+    <button class="btn primary" id="installClose" type="button">확인했어요</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
