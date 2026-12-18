@@ -69,6 +69,9 @@
 
   /* ---------------- 탭 ---------------- */
   const VIEWS = ['cut', 'calc', 'check'];
+  // ① 탭 검색창에 검색어를 입력한 뒤 상단 '장학금 계산' 탭으로 바로 넘어갈 때
+  // 검색 결과 첫 대학을 ② 탭에 자동 반영하기 위한 표시 (② 탭을 직접 수정하면 해제)
+  let searchHandoff = false;
   function setView(name, opts) {
     if (VIEWS.indexOf(name) < 0) name = 'cut';
     VIEWS.forEach((v) => {
@@ -79,6 +82,7 @@
       tab.setAttribute('aria-selected', on ? 'true' : 'false');
       tab.tabIndex = on ? 0 : -1;
     });
+    if (name === 'calc') applyPendingSearchResult();
     if (!opts || opts.scroll !== false) {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
@@ -205,10 +209,12 @@
   function applyProgram(p) {
     const u = D.universities[p.u];
     const free = u.region === '지방' && u.type === '국립';
+    searchHandoff = false;
     state.calc.univ = u.name;
     state.calc.type = free ? 'national' : 'private';
     state.calc.tuition = p.tuition;
     state.calc.applied = p.dept + ' · 70% 컷 ' + p.cut + ' · 모집 ' + p.quota + '명';
+    state.calc.autoNote = '';
     save(KEYS.calc, state.calc);
     syncCalcInputs();
     renderCalc();
@@ -241,6 +247,7 @@
     save(KEYS.filters, state.filters);
     resetLimit();
     renderPrograms();
+    searchHandoff = !!state.filters.q.trim();
   });
 
   function bindChipGroup(container, attr, key, onChange) {
@@ -274,6 +281,70 @@
   // 대학명 자동완성 목록
   $('#univList').innerHTML = Object.keys(D.universities)
     .map((k) => '<option value="' + D.universities[k].name + '"></option>').join('');
+
+  /* 대학명 → 내장 데이터 매칭 (공백·대소문자 무시, '전북대' → '전북대학교') */
+  function normalizeUnivText(s) {
+    return String(s || '').replace(/\s+/g, '').toLowerCase();
+  }
+  const UNIV_INDEX = Object.keys(D.universities).map((k) => {
+    const u = D.universities[k];
+    const full = normalizeUnivText(u.name);
+    return { key: k, u: u, full: full, short: full.replace(/학교$/, '') };
+  });
+
+  function findUniversity(query) {
+    const q = normalizeUnivText(query);
+    if (!q) return null;
+    let hits = UNIV_INDEX.filter((e) => e.full === q || e.short === q);
+    if (hits.length) {
+      hits.sort((a, b) => a.full.length - b.full.length);
+      return hits[0].u;
+    }
+    hits = UNIV_INDEX.filter((e) => e.full.indexOf(q) === 0 || e.short.indexOf(q) === 0);
+    if (hits.length) {
+      hits.sort((a, b) => a.full.length - b.full.length);
+      if (hits.length === 1 || hits[0].full.length < hits[1].full.length) return hits[0].u;
+      return null; // '전', '국립'처럼 여러 대학에 같은 길이로 걸리면 적용하지 않음
+    }
+    hits = UNIV_INDEX.filter((e) => e.full.indexOf(q) >= 0);
+    if (hits.length === 1) return hits[0].u;
+    if (hits.length > 1) {
+      hits.sort((a, b) => a.full.length - b.full.length);
+      if (hits[0].full.length < hits[1].full.length) return hits[0].u;
+    }
+    return null;
+  }
+
+  function univAutoNote(u, prefix) {
+    return (prefix ? prefix + ' · ' : '') + u.name + ' 평균 학기 등록금 ' + nf(u.tuition) + '만 원 반영됨';
+  }
+
+  /* 대학 하나(평균 등록금·구분)를 ② 탭에 반영 */
+  function applyUniversityRecord(u, opts) {
+    if (!u) return;
+    const free = u.region === '지방' && u.type === '국립';
+    state.calc.univ = u.name;
+    state.calc.type = free ? 'national' : 'private';
+    state.calc.tuition = round1(u.tuition);
+    state.calc.applied = '';
+    state.calc.autoNote = univAutoNote(u, opts && opts.prefix);
+    save(KEYS.calc, state.calc);
+    syncCalcInputs({ univ: !(opts && opts.keptInput) });
+    renderCalc();
+  }
+
+  /* ① 탭 검색어가 있을 때 상단 '장학금 계산' 탭으로 바로 오면 검색 결과 첫 대학을 반영 */
+  function applyPendingSearchResult() {
+    if (!searchHandoff) return;
+    searchHandoff = false;
+    if (!(state.filters.q || '').trim()) return;
+    const list = filteredPrograms();
+    if (!list.length) return;
+    const u = D.universities[list[0].u];
+    if (!u) return;
+    applyUniversityRecord(u, { prefix: '① 탭 검색 결과' });
+    toast(u.name + ' 평균 학기 등록금 ' + nf(u.tuition) + '만 원 반영');
+  }
 
   function updateSliderFill(el) {
     const min = Number(el.min), max = Number(el.max), v = Number(el.value);
@@ -340,8 +411,8 @@
       : '일반 국가장학금(Ⅰ유형 · 다자녀)으로 계산해요. 수도권 국립대는 전액장학금 대상이 아니에요.';
   }
 
-  function syncCalcInputs() {
-    univName.value = state.calc.univ || '';
+  function syncCalcInputs(opts) {
+    if (!opts || opts.univ !== false) univName.value = state.calc.univ || '';
     const t = Math.max(1, Math.min(3000, Number(state.calc.tuition) || 1));
     tuitionInput.value = String(Math.round(t * 10) / 10);
     tuitionRange.value = String(Math.min(1000, Math.max(50, Math.round(t))));
@@ -365,10 +436,13 @@
     });
 
     const info = $('#appliedInfo');
+    const checkSvg = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     if (state.calc.applied) {
       info.hidden = false;
-      info.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-        '① 탭에서 적용 · ' + state.calc.applied;
+      info.innerHTML = checkSvg + '① 탭에서 적용 · ' + state.calc.applied;
+    } else if (state.calc.autoNote) {
+      info.hidden = false;
+      info.innerHTML = checkSvg + state.calc.autoNote;
     } else {
       info.hidden = true;
       info.textContent = '';
@@ -380,6 +454,7 @@
     if (!isFinite(v)) v = 0;
     v = Math.max(1, Math.min(3000, v));
     state.calc.tuition = round1(v);
+    state.calc.autoNote = '';
     save(KEYS.calc, state.calc);
     if (!opts || opts.sync !== false) {
       tuitionInput.value = String(state.calc.tuition);
@@ -391,14 +466,40 @@
   }
 
   univName.addEventListener('input', (e) => {
+    searchHandoff = false;
     state.calc.univ = e.target.value;
     state.calc.applied = '';
-    save(KEYS.calc, state.calc);
+    state.calc.autoNote = '';
+    const match = findUniversity(e.target.value);
+    if (match) {
+      // 입력 중(한글 조합 포함)에는 입력창 글자를 건드리지 않고 계산값만 바로 갱신
+      applyUniversityRecord(match, { keptInput: true });
+    } else {
+      save(KEYS.calc, state.calc);
+      syncCalcInputs({ univ: false });
+    }
+  });
+  univName.addEventListener('change', () => {
+    searchHandoff = false;
+    const raw = univName.value.trim();
+    const match = findUniversity(raw);
+    if (match) {
+      applyUniversityRecord(match);
+    } else {
+      state.calc.univ = raw;
+      state.calc.applied = '';
+      state.calc.autoNote = '';
+      save(KEYS.calc, state.calc);
+      syncCalcInputs();
+      renderCalc();
+    }
   });
 
   tuitionRange.addEventListener('input', (e) => {
     const v = Number(e.target.value);
+    searchHandoff = false;
     state.calc.tuition = v;
+    state.calc.autoNote = '';
     tuitionInput.value = String(v);
     tuitionPill.textContent = won(v);
     updateSliderFill(e.target);
@@ -409,7 +510,9 @@
   tuitionInput.addEventListener('input', (e) => {
     const v = Number(e.target.value);
     if (!isFinite(v) || v <= 0) return;
+    searchHandoff = false;
     state.calc.tuition = round1(Math.min(3000, v));
+    state.calc.autoNote = '';
     tuitionPill.textContent = won(state.calc.tuition);
     save(KEYS.calc, state.calc);
     renderCalc();
@@ -417,7 +520,9 @@
 
   $$('.seg-item').forEach((seg) => {
     seg.addEventListener('click', () => {
+      searchHandoff = false;
       state.calc.type = seg.dataset.type;
+      state.calc.autoNote = '';
       save(KEYS.calc, state.calc);
       $$('.seg-item').forEach((s) => {
         const on = s === seg;

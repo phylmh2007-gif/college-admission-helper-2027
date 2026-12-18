@@ -1,7 +1,7 @@
 /* 2027 대학 입학 도우미 — 오프라인 캐시 서비스 워커
  * 앱 화면(HTML/CSS/JS/아이콘/폰트)만 캐시합니다. 외부 요청·분석 도구는 쓰지 않습니다.
  */
-const VERSION = 'ca27-v1.0.0';
+const VERSION = 'ca27-v1.0.1';
 const CACHE = VERSION;
 
 const ASSETS = [
