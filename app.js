@@ -394,9 +394,17 @@
     $('#rowGrant').textContent = '− ' + won(c.grant);
     $('#rowAnnual').textContent = '약 ' + won(c.pay * 2);
 
+    // 다자녀 셋째 이상 전액 지원(가~다 구간) 적용 안내
+    const multi3Full = state.calc.type !== 'national' && state.calc.household === 'multi3' && c.tuition > 0 && c.grant >= c.tuition;
+    const rcApply = $('#rcApply');
+    rcApply.hidden = !multi3Full;
+    if (multi3Full) rcApply.textContent = '셋째 이상 다자녀 전액 지원이 적용됐어요 · 국가장학금이 등록금을 전액 채워 실납부금이 0원이에요';
+
     // 구간 안내문
     if (state.calc.type === 'national') {
       bandHelperText.textContent = '2027학년도 신입생 등록금 전액 지원(의약학 계열 제외) · 국가장학금 신청이 필수예요';
+    } else if (multi3Full) {
+      bandHelperText.textContent = bandLabel(state.calc.band) + ' 구간 · 셋째 이상 다자녀 전액 지원이 적용됐어요';
     } else if (c.raw >= c.tuition && c.tuition > 0) {
       bandHelperText.textContent = bandLabel(state.calc.band) + ' · 등록금 필수경비 범위 안에서 전액 지원';
     } else if (c.raw <= 0) {
