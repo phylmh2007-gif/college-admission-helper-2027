@@ -66,6 +66,12 @@
         <p class="view-sub">전년도 70% 컷과 내 점수를 비교한 <b>참고 권역</b>이에요</p>
       </div>
 
+      <!-- 전년도 공시 기준 vs 실시간 공식 확인 안내 (① 탭 상단) -->
+      <div class="year-notice" id="cutYearNotice" role="note">
+        <span class="yn-badge">2026 공시 기준 · 참고용</span>
+        <p>이 화면은 전년도(2026) 공시 기준 참고용입니다. 올해 실시간 경쟁률·최신 모집요강은 각 대학 카드의 <b>[공식 입학처 / 어디가]</b> 버튼에서 직접 확인해 주세요.</p>
+      </div>
+
       <section class="card find-card">
         <div class="field">
           <div class="field-label">
@@ -115,6 +121,12 @@
           <span class="lg"><i class="dot"></i>내 점수</span>
           <span class="lg"><i class="tick"></i>70% 컷</span>
         </div>
+      </div>
+
+      <!-- 전년도 공시 기준 vs 실시간 공식 확인 안내 (결과 목록 상단) -->
+      <div class="year-notice compact" id="listYearNotice" role="note">
+        <span class="yn-badge">참고용</span>
+        <p>이 화면은 전년도(2026) 공시 기준 참고용입니다. 올해 실시간 경쟁률·최신 모집요강은 각 대학 카드의 <b>[공식 입학처 / 어디가]</b> 버튼에서 직접 확인해 주세요.</p>
       </div>
 
       <div class="card list-card" id="programList"></div>
@@ -232,6 +244,7 @@
                   <button class="chip sm" type="button" data-kids="3" aria-pressed="false">3명 이상</button>
                 </div>
               </div>
+              <div class="guide-box mini-guide" id="incomeEmptyGuide" hidden>👆 부모 합산 월소득을 입력하시면 예상 구간과 장학금을 바로 계산해 드립니다</div>
               <div class="mini-result" id="incomeResult" hidden>
                 <div class="mr-row"><span>월 소득인정액</span><b id="incomeAmount">-</b></div>
                 <p class="mr-detail" id="incomeDetail"></p>
@@ -246,6 +259,8 @@
           </div>
         </div>
       </section>
+
+      <div class="guide-box result-guide" id="calcEmptyGuide" hidden>👆 위에서 대학을 고르거나 등록금을 입력하시면 실납부금이 바로 나옵니다</div>
 
       <section class="result-card" id="resultCard" aria-live="polite">
         <div class="rc-top">

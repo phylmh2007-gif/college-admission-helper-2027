@@ -72,6 +72,8 @@
   // ① 탭 검색창에 검색어를 입력한 뒤 상단 '장학금 계산' 탭으로 바로 넘어갈 때
   // 검색 결과 첫 대학을 ② 탭에 자동 반영하기 위한 표시 (② 탭을 직접 수정하면 해제)
   let searchHandoff = false;
+  // 대학명 없이 등록금을 직접 입력한 경우에는 결과를 그대로 보여줍니다
+  let tuitionTouched = false;
   function setView(name, opts) {
     if (VIEWS.indexOf(name) < 0) name = 'cut';
     VIEWS.forEach((v) => {
@@ -210,6 +212,7 @@
     const u = D.universities[p.u];
     const free = u.region === '지방' && u.type === '국립';
     searchHandoff = false;
+    tuitionTouched = false;
     state.calc.univ = u.name;
     state.calc.type = free ? 'national' : 'private';
     state.calc.tuition = p.tuition;
@@ -294,7 +297,7 @@
 
   function findUniversity(query) {
     const q = normalizeUnivText(query);
-    if (!q) return null;
+    if (!q || q.length < 2) return null;
     let hits = UNIV_INDEX.filter((e) => e.full === q || e.short === q);
     if (hits.length) {
       hits.sort((a, b) => a.full.length - b.full.length);
@@ -323,6 +326,7 @@
   function applyUniversityRecord(u, opts) {
     if (!u) return;
     const free = u.region === '지방' && u.type === '국립';
+    tuitionTouched = false;
     state.calc.univ = u.name;
     state.calc.type = free ? 'national' : 'private';
     state.calc.tuition = round1(u.tuition);
@@ -373,6 +377,11 @@
 
   function renderCalc() {
     const c = computed();
+
+    // 대학명이 비어 있고 등록금도 직접 입력하지 않았으면 결과 대신 유도 안내를 보여줍니다
+    const showResult = !!(state.calc.univ || '').trim() || tuitionTouched;
+    $('#calcEmptyGuide').hidden = showResult;
+    $('#resultCard').hidden = !showResult;
 
     // 배지
     const badge = state.calc.type === 'national'
@@ -455,6 +464,7 @@
     v = Math.max(1, Math.min(3000, v));
     state.calc.tuition = round1(v);
     state.calc.autoNote = '';
+    tuitionTouched = true;
     save(KEYS.calc, state.calc);
     if (!opts || opts.sync !== false) {
       tuitionInput.value = String(state.calc.tuition);
@@ -467,6 +477,7 @@
 
   univName.addEventListener('input', (e) => {
     searchHandoff = false;
+    tuitionTouched = false;
     state.calc.univ = e.target.value;
     state.calc.applied = '';
     state.calc.autoNote = '';
@@ -477,6 +488,7 @@
     } else {
       save(KEYS.calc, state.calc);
       syncCalcInputs({ univ: false });
+      renderCalc();
     }
   });
   univName.addEventListener('change', () => {
@@ -498,6 +510,7 @@
   tuitionRange.addEventListener('input', (e) => {
     const v = Number(e.target.value);
     searchHandoff = false;
+    tuitionTouched = true;
     state.calc.tuition = v;
     state.calc.autoNote = '';
     tuitionInput.value = String(v);
@@ -511,6 +524,7 @@
     const v = Number(e.target.value);
     if (!isFinite(v) || v <= 0) return;
     searchHandoff = false;
+    tuitionTouched = true;
     state.calc.tuition = round1(Math.min(3000, v));
     state.calc.autoNote = '';
     tuitionPill.textContent = won(state.calc.tuition);
@@ -557,6 +571,7 @@
   const incomeToggle = $('#incomeToggle');
   const incomePanel = $('#incomePanel');
   const incomeResult = $('#incomeResult');
+  const incomeEmptyGuide = $('#incomeEmptyGuide');
 
   incomeToggle.addEventListener('click', () => {
     const open = incomePanel.hidden;
@@ -572,8 +587,10 @@
     const rawIncome = $('#incIncome').value;
     if (rawIncome === '' || rawIncome == null) {
       incomeResult.hidden = true;
+      incomeEmptyGuide.hidden = false;
       return;
     }
+    incomeEmptyGuide.hidden = true;
     const income = Math.max(0, Number(rawIncome) || 0);
     const asset = Math.max(0, Number($('#incAsset').value) || 0);
     const debt = Math.max(0, Number($('#incDebt').value) || 0);
