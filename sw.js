@@ -1,7 +1,7 @@
 /* 2027 대학 입학 도우미 — 오프라인 캐시 서비스 워커
  * 앱 화면(HTML/CSS/JS/아이콘/폰트)만 캐시합니다. 외부 요청·분석 도구는 쓰지 않습니다.
  */
-const VERSION = 'ca27-v1.0.3';
+const VERSION = 'ca27-v1.0.4';
 const CACHE = VERSION;
 
 const ASSETS = [
@@ -19,7 +19,15 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      .then((cache) => Promise.all(ASSETS.map((url) =>
+        // HTTP 캐시(최대 10분)에 남은 이전 파일을 쓰지 않도록 새 버전 설치는 네트워크에서 다시 받습니다.
+        fetch(new Request(url, { cache: 'reload' })).then((res) => {
+          if (!res || res.status !== 200) throw new Error('cache add failed: ' + url);
+          return cache.put(url, res);
+        })
+      )))
+      .then(() => self.skipWaiting())
   );
 });
 
