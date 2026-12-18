@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="입학 도우미" />
-<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="styles.css?v=1.0.7" />
 </head>
 <body>
 <div class="shell">
@@ -309,25 +309,116 @@
           </div>
           <div class="field">
             <div class="field-label">
-              <label for="livingRange">한 달 생활비</label>
-              <span class="val-pill" id="livingPill">50만 원</span>
+              <span class="lbl">일상생활비 (한 달)</span>
+              <span class="val-pill" id="livingPill">월 합계 0만 원</span>
             </div>
-            <div class="slider">
-              <input type="range" id="livingRange" min="0" max="150" step="5" value="50" />
-              <div class="scale"><span>0</span><span>150만 원</span></div>
+            <div class="living-grid" id="livingItems" role="group" aria-label="일상생활비 항목별 월 금액">
+              <label class="living-item" for="livingTransport">
+                <span>교통비</span>
+                <input type="number" id="livingTransport" data-living="transport" min="0" max="500" step="1" inputmode="numeric" placeholder="0" autocomplete="off" />
+                <em>만 원</em>
+              </label>
+              <label class="living-item" for="livingFood">
+                <span>간식·식비</span>
+                <input type="number" id="livingFood" data-living="food" min="0" max="500" step="1" inputmode="numeric" placeholder="0" autocomplete="off" />
+                <em>만 원</em>
+              </label>
+              <label class="living-item" for="livingPhone">
+                <span>통신비</span>
+                <input type="number" id="livingPhone" data-living="phone" min="0" max="500" step="1" inputmode="numeric" placeholder="0" autocomplete="off" />
+                <em>만 원</em>
+              </label>
+              <label class="living-item" for="livingSupplies">
+                <span>교재·생활용품·기타</span>
+                <input type="number" id="livingSupplies" data-living="supplies" min="0" max="500" step="1" inputmode="numeric" placeholder="0" autocomplete="off" />
+                <em>만 원</em>
+              </label>
             </div>
-            <div class="inline-input">
-              <label for="livingInput">직접 입력</label>
-              <input type="number" id="livingInput" min="0" max="500" step="5" inputmode="numeric" value="50" />
-              <span>만 원</span>
-            </div>
+            <p class="field-hint">버스·지하철, 식비, 휴대폰 요금처럼 항목별로 적어 보세요. 적은 금액은 <b>생활비 월 합계</b>에 바로 더해지고, 비워 둔 항목은 0원으로 계산해요.</p>
           </div>
           <div class="housing-summary" id="housingSummary">
-            <div><span>월 예상 추가 지출</span><b id="hMonthly">85만 원</b></div>
+            <div><span>일상생활비 월 합계</span><b id="hLivingMonthly">0만 원</b></div>
+            <div class="hs-sub"><span>1학기(4개월)</span><b id="hLivingTerm">0만 원</b></div>
+            <div class="hs-sub"><span>1년(12개월)</span><b id="hLivingYear">0만 원</b></div>
+            <div class="hs-sep"></div>
+            <div><span>월 예상 추가 지출 (주거+생활)</span><b id="hMonthly">35만 원</b></div>
             <div><span>1년 총예상 비용</span><b id="hYear">0만 원</b></div>
-            <p>본인부담 등록금 2학기 + 주거·생활비 12개월 기준이에요.</p>
+            <p>1학기 4개월 · 1년 12개월 기준이에요. 1년 총예상 비용 = 본인부담 등록금 2학기 + 주거·생활비 12개월</p>
           </div>
         </div>
+      </section>
+
+      <!-- 장학금 안내 -->
+      <section class="card scholarship-card" id="scholarshipCard" aria-labelledby="schTitle">
+        <div class="sch-head">
+          <div class="sch-head-text">
+            <h3 class="sch-title" id="schTitle">장학금 안내</h3>
+            <p class="sch-sub">어디에 어떤 장학금이 있는지 한눈에 보고, 공식 페이지에서 확인해요</p>
+          </div>
+          <a class="sch-home" href="https://www.kosaf.go.kr" target="_blank" rel="noopener noreferrer" aria-label="한국장학재단 홈페이지 새 창으로 열기">한국장학재단 ↗</a>
+        </div>
+
+        <ul class="sch-list">
+          <li class="sch-item">
+            <div class="sch-top"><span class="sch-tag gov">국가</span><span class="sch-name">국가장학금 Ⅰ유형 (학생직접지원형)</span></div>
+            <p class="sch-desc">학자금 지원구간에 따라 등록금을 직접 지원해요</p>
+            <div class="sch-links">
+              <a class="sch-link" href="https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_12_01_01&amp;naviParam=JH,02,02,05" target="_blank" rel="noopener noreferrer" aria-label="국가장학금 Ⅰ유형 공식 안내 새 창으로 열기">공식 안내 ↗</a>
+            </div>
+          </li>
+          <li class="sch-item">
+            <div class="sch-top"><span class="sch-tag gov">국가</span><span class="sch-name">국가장학금 Ⅱ유형 (대학연계지원형)</span></div>
+            <p class="sch-desc">대학별 기준에 따라 등록금을 추가로 지원해요</p>
+            <div class="sch-links">
+              <a class="sch-link" href="https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_12_01_02&amp;naviParam=JH,02,03,05" target="_blank" rel="noopener noreferrer" aria-label="국가장학금 Ⅱ유형 공식 안내 새 창으로 열기">공식 안내 ↗</a>
+            </div>
+          </li>
+          <li class="sch-item">
+            <div class="sch-top"><span class="sch-tag gov">국가</span><span class="sch-name">다자녀 국가장학금</span></div>
+            <p class="sch-desc">3자녀 이상 가구 · 첫째·둘째도 지원, 셋째 이상은 가~다 구간 전액</p>
+            <div class="sch-links">
+              <a class="sch-link" href="https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_12_10&amp;naviParam=JH,02,05,05" target="_blank" rel="noopener noreferrer" aria-label="다자녀 국가장학금 공식 안내 새 창으로 열기">공식 안내 ↗</a>
+            </div>
+          </li>
+          <li class="sch-item">
+            <div class="sch-top"><span class="sch-tag work">근로</span><span class="sch-name">국가근로장학금</span></div>
+            <p class="sch-desc">교내·외 근로를 하며 시간당 장학금을 받아요</p>
+            <div class="sch-links">
+              <a class="sch-link" href="https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_04_01&amp;naviParam=JH,03,01,08" target="_blank" rel="noopener noreferrer" aria-label="국가근로장학금 공식 안내 새 창으로 열기">공식 안내 ↗</a>
+            </div>
+          </li>
+          <li class="sch-item">
+            <div class="sch-top"><span class="sch-tag work">주거</span><span class="sch-name">주거안정장학금</span></div>
+            <p class="sch-desc">기숙사비·월세 등 주거비 부담을 덜어 줘요</p>
+            <div class="sch-links">
+              <a class="sch-link" href="https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_12_18&amp;naviParam=JH,09,01,00" target="_blank" rel="noopener noreferrer" aria-label="주거안정장학금 공식 안내 새 창으로 열기">공식 안내 ↗</a>
+            </div>
+          </li>
+          <li class="sch-item">
+            <div class="sch-top"><span class="sch-tag gov">국가</span><span class="sch-name">지방 국립대학 전액장학금</span></div>
+            <p class="sch-desc">지방 국립대 신입생 등록금 전액 지원 (의약학 계열 제외)</p>
+            <div class="sch-links">
+              <a class="sch-link" href="https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_12_19&amp;naviParam=JH,02,07,01" target="_blank" rel="noopener noreferrer" aria-label="지방 국립대학 전액장학금 공식 안내 새 창으로 열기">공식 안내 ↗</a>
+            </div>
+          </li>
+          <li class="sch-item" id="schUnivItem">
+            <div class="sch-top"><span class="sch-tag">교내</span><span class="sch-name" id="schUnivName">교내 장학금 (성적·면학·신입생)</span></div>
+            <p class="sch-desc" id="schUnivDesc">① 탭에서 대학을 고르면 그 대학 공식 입학처 링크가 여기에 표시돼요</p>
+            <div class="sch-links" id="schUnivLinks" hidden>
+              <a class="sch-link" id="schUnivLink" href="#" target="_blank" rel="noopener noreferrer">공식 입학처 ↗</a>
+            </div>
+          </li>
+          <li class="sch-item">
+            <div class="sch-top"><span class="sch-tag">지자체·민간</span><span class="sch-name">지자체·민간 장학금</span></div>
+            <p class="sch-desc">시·도·시군구, 기업·재단·기부 장학금을 한 번에 찾아볼 수 있어요</p>
+            <div class="sch-links">
+              <a class="sch-link" href="https://portal.kosaf.go.kr/CO/jspAction.do?beanName=PTSMCstmDsgnGoodsSVC&amp;forwardOnlyFlag=N&amp;forwardPage=pt%2Fsm%2Fcstmdsgngoods%2FPTSMCstmDsgnGoods_10M&amp;ignoreSession=Y&amp;inputVOName=kr.go.kosaf.portal.pt.sm.cstmdsgngoods.svc.PTSMCstmDsgnGoodsSVO&amp;lgclMenuClssCd=ss02&amp;methodName=getItgnSrchCstmDsgnGoodsList&amp;naviParam=MK%2C05%2C02%2C01&amp;no=1&amp;smclMenuClssCd=ss0201" target="_blank" rel="noopener noreferrer" aria-label="한국장학재단 학자금 지원정보 통합검색 대학생 새 창으로 열기">장학금 통합검색(대학생) ↗</a>
+              <a class="sch-link" href="https://www.gov.kr/portal/rcvfvrSvc/main" target="_blank" rel="noopener noreferrer" aria-label="정부24 혜택알리미 새 창으로 열기">정부24 혜택알리미 ↗</a>
+            </div>
+          </li>
+        </ul>
+
+        <p class="sch-note">※ 장학금 종류·금액·신청 기간은 해마다 달라질 수 있어요. 신청 전 공식 페이지에서 꼭 확인하세요.<br /><a href="https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship_main&amp;naviParam=JH,00,00,00" target="_blank" rel="noopener noreferrer">한국장학재단 장학금 한눈에 보기 ↗</a></p>
       </section>
 
       <p class="foot-note" id="calcNote">※ 기숙사비·교내 장학금은 별도 · 실제 구간은 심사 후 확정돼요<br />국가장학금은 등록금 필수경비 범위 안에서 지원됩니다</p>
@@ -423,7 +514,7 @@
   </div>
 </div>
 
-<script src="data.js"></script>
-<script src="app.js"></script>
+<script src="data.js?v=1.0.7"></script>
+<script src="app.js?v=1.0.7"></script>
 </body>
 </html>

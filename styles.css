@@ -535,6 +535,75 @@ input[type="range"]:focus-visible { outline: 2px solid var(--green); outline-off
 .housing-summary span { font-size: 11.5px; font-weight: 700; color: #2F6350; }
 .housing-summary b { font-size: 15px; font-weight: 800; color: var(--green-deep); letter-spacing: -.025em; }
 .housing-summary p { margin-top: 2px; font-size: 10px; font-weight: 500; color: #6B8A7D; line-height: 1.45; }
+.housing-summary .hs-sub { padding-left: 9px; border-left: 2px solid rgba(13, 110, 79, .2); }
+.housing-summary .hs-sub span { font-size: 11px; font-weight: 600; color: #517A6A; }
+.housing-summary .hs-sub b { font-size: 13.5px; }
+.housing-summary .hs-sep { height: 1px; margin: 5px 0 3px; background: rgba(13, 110, 79, .14); }
+
+/* ---------- 일상생활비 항목별 입력 ---------- */
+.living-grid { display: grid; grid-template-columns: 1fr; gap: 7px; }
+.living-item {
+  display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 11px; border-radius: 12px;
+  background: var(--fill); border: 1.5px solid transparent;
+  transition: background .15s, border-color .15s;
+}
+.living-item:focus-within { background: #fff; border-color: rgba(13, 110, 79, .35); }
+.living-item span { font-size: 12px; font-weight: 700; color: #5E574D; letter-spacing: -.01em; min-width: 0; }
+.living-item input {
+  width: 68px; min-width: 0; border: none; background: transparent; outline: none; text-align: right;
+  font-family: inherit; font-size: 14.5px; font-weight: 800; color: var(--ink); letter-spacing: -.02em;
+  -moz-appearance: textfield; appearance: textfield;
+}
+.living-item input::placeholder { color: #C9C1B4; font-weight: 600; }
+.living-item input::-webkit-outer-spin-button, .living-item input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.living-item em { font-style: normal; font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.field-hint b { color: var(--green-deep); font-weight: 800; }
+
+/* ---------- 장학금 안내 ---------- */
+.scholarship-card { margin-top: 13px; padding: 15px 16px 14px; }
+.sch-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.sch-head-text { min-width: 0; }
+.sch-title { font-size: 14.5px; font-weight: 800; color: var(--ink); letter-spacing: -.03em; line-height: 1.3; }
+.sch-sub { margin-top: 3px; font-size: 11.5px; font-weight: 500; color: var(--muted); letter-spacing: -.01em; line-height: 1.5; }
+.sch-home {
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: 2px;
+  min-height: 28px; padding: 0 10px; border-radius: 999px;
+  background: var(--green-tint); color: var(--green-deep); border: 1px solid rgba(13, 110, 79, .16);
+  font-size: 11px; font-weight: 800; text-decoration: none; white-space: nowrap;
+  transition: background .15s, border-color .15s;
+}
+.sch-home:hover { background: #D8EBE3; border-color: rgba(13, 110, 79, .35); }
+.sch-home:focus-visible, .sch-link:focus-visible, .sch-note a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 6px; }
+.sch-list { list-style: none; margin-top: 11px; }
+.sch-item { padding: 11px 0 10px; }
+.sch-item + .sch-item { border-top: 1px solid var(--line); }
+.sch-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sch-tag {
+  flex-shrink: 0; height: 20px; padding: 0 8px; border-radius: 999px;
+  display: inline-flex; align-items: center;
+  font-size: 10px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap;
+  background: var(--fill); color: #6C6458;
+}
+.sch-tag.gov { background: var(--green-tint); color: #0A6655; }
+.sch-tag.work { background: var(--amber-tint); color: var(--amber); }
+.sch-name { font-size: 13.5px; font-weight: 800; color: var(--ink); letter-spacing: -.02em; line-height: 1.35; }
+.sch-desc { margin-top: 3px; font-size: 11.5px; font-weight: 500; color: var(--muted); letter-spacing: -.01em; line-height: 1.5; }
+.sch-links { margin-top: 7px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sch-link {
+  display: inline-flex; align-items: center; gap: 3px; min-height: 30px; padding: 0 11px; border-radius: 999px;
+  background: #F6F2EB; border: 1px solid rgba(60, 45, 20, .08);
+  color: #4E4A42; font-size: 11px; font-weight: 800; letter-spacing: -.01em; text-decoration: none; white-space: nowrap;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.sch-link:hover { background: var(--green-tint); color: var(--green); border-color: rgba(13, 110, 79, .25); }
+.sch-link:active { background: #D8EBE3; }
+.sch-note {
+  margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line);
+  font-size: 10.5px; font-weight: 500; color: var(--faint); letter-spacing: -.01em; line-height: 1.6;
+}
+.sch-note a { color: var(--green); font-weight: 800; text-decoration: none; }
+.sch-note a:hover { text-decoration: underline; }
 
 /* ---------- checklist ---------- */
 .progress-card { margin-top: 14px; padding: 16px 16px 14px; }
@@ -696,6 +765,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--green); outline-off
   .app-title { font-size: 28px; }
   .guide-steps { grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .guide-steps li { font-size: 11.5px; }
+  .living-grid { grid-template-columns: 1fr 1fr; }
 }
 
 @media (min-width: 900px) {
@@ -717,6 +787,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--green); outline-off
 /* ---------- print / small screens ---------- */
 @media (max-width: 359px) {
   .shell { padding-left: 12px; padding-right: 12px; }
+  .tabs { margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; }
   .range-btn { font-size: 13.5px; }
   .chip { font-size: 12px; padding: 0 11px; }
 }

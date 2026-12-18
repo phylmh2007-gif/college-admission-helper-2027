@@ -48,7 +48,7 @@
     score: load(KEYS.score, 86),
     filters: load(KEYS.filters, { region: '전체', cat: '전체', q: '' }),
     calc: load(KEYS.calc, { univ: '숭실대학교', type: 'private', tuition: 432, household: 'multi12', band: '나', applied: '' }),
-    housing: load(KEYS.housing, { on: false, housing: 35, living: 50 }),
+    housing: load(KEYS.housing, { on: false, housing: 35, items: { transport: '', food: '', phone: '', supplies: '' } }),
     income: load(KEYS.income, { income: '', asset: '', debt: '', kids: 2 }),
     limit: 12
   };
@@ -56,6 +56,22 @@
   if (!state.calc.band || !D.grants[state.calc.household] || !(state.calc.band in D.grants[state.calc.household])) {
     state.calc.band = '나'; state.calc.household = 'multi12';
   }
+
+  /* 주거·일상생활비 상태 정리 (v1.0.7부터 한 달 생활비는 항목별 입력: 교통비·간식·식비·통신비·교재·생활용품·기타) */
+  const LIVING_KEYS = ['transport', 'food', 'phone', 'supplies'];
+  function normalizeHousingState(h) {
+    const base = { on: false, housing: 35, items: { transport: '', food: '', phone: '', supplies: '' } };
+    if (!h || typeof h !== 'object') return base;
+    base.on = !!h.on;
+    base.housing = h.housing == null ? 35 : Math.max(0, Math.min(300, Number(h.housing) || 0));
+    const src = (h.items && typeof h.items === 'object') ? h.items : {};
+    LIVING_KEYS.forEach((k) => {
+      const n = Number(src[k]);
+      base.items[k] = (!isFinite(n) || n <= 0) ? '' : String(round1(Math.min(500, n)));
+    });
+    return base;
+  }
+  state.housing = normalizeHousingState(state.housing);
 
   /* ---------------- 공용 UI ---------------- */
   let toastTimer = null;
@@ -365,14 +381,21 @@
     return typeof v === 'number' ? v : 0;
   }
 
+  function livingItemsTotal() {
+    const items = state.housing.items || {};
+    return LIVING_KEYS.reduce((sum, k) => sum + Math.max(0, Number(items[k]) || 0), 0);
+  }
+
   function computed() {
     const tuition = Math.max(0, Number(state.calc.tuition) || 0);
     const raw = grantRawFor(tuition, state.calc.band, state.calc.household, state.calc.type);
     const grant = Math.min(tuition, raw);
     const pay = tuition - grant;
-    const extra = state.housing.on ? (Number(state.housing.housing) || 0) + (Number(state.housing.living) || 0) : 0;
+    const housingCost = Math.max(0, Number(state.housing.housing) || 0);
+    const living = livingItemsTotal();
+    const extra = state.housing.on ? housingCost + living : 0;
     const year = pay * 2 + extra * 12;
-    return { tuition, raw, grant, pay, extra, year };
+    return { tuition, raw, grant, pay, housingCost, living, livingTerm: living * 4, livingYear: living * 12, extra, year };
   }
 
   function renderCalc() {
@@ -415,12 +438,19 @@
 
     // 주거·생활비 반영
     $('#rcExtra').hidden = !state.housing.on;
+    $('#hLivingMonthly').textContent = won(c.living);
+    $('#hLivingTerm').textContent = won(c.livingTerm);
+    $('#hLivingYear').textContent = won(c.livingYear);
+    $('#livingPill').textContent = '월 합계 ' + won(c.living);
     if (state.housing.on) {
       $('#rowMonthlyExtra').textContent = won(c.extra);
       $('#rowYearTotal').textContent = won(c.year);
       $('#hMonthly').textContent = won(c.extra);
       $('#hYear').textContent = won(c.year);
     }
+
+    // 장학금 안내 카드의 '교내 장학금' 링크는 선택한 대학을 따라가요
+    renderScholarshipUniv();
 
     // 타입 안내
     typeHint.textContent = state.calc.type === 'national'
@@ -648,12 +678,12 @@
     calcIncome();
   });
 
-  /* ---------- 주거 · 생활비 ---------- */
+  /* ---------- 주거 · 일상생활비 ---------- */
   const housingSwitch = $('#housingSwitch');
   const housingPanel = $('#housingPanel');
-  const livingRange = $('#livingRange');
-  const livingInput = $('#livingInput');
   const housingInput = $('#housingInput');
+  const livingInputs = {};
+  $$('#livingItems input[data-living]').forEach((el) => { livingInputs[el.dataset.living] = el; });
 
   function renderHousing() {
     const on = !!state.housing.on;
@@ -665,10 +695,10 @@
       c.setAttribute('aria-pressed', match ? 'true' : 'false');
     });
     housingInput.value = String(state.housing.housing);
-    livingRange.value = String(Math.min(150, state.housing.living));
-    updateSliderFill(livingRange);
-    livingInput.value = String(state.housing.living);
-    $('#livingPill').textContent = won(state.housing.living);
+    LIVING_KEYS.forEach((k) => {
+      const el = livingInputs[k];
+      if (el) el.value = state.housing.items[k] === '' ? '' : String(state.housing.items[k]);
+    });
     renderCalc();
   }
 
@@ -696,24 +726,55 @@
     renderCalc();
   });
 
-  livingRange.addEventListener('input', (e) => {
-    state.housing.living = Number(e.target.value) || 0;
-    save(KEYS.housing, state.housing);
-    livingInput.value = String(state.housing.living);
-    $('#livingPill').textContent = won(state.housing.living);
-    updateSliderFill(e.target);
-    renderCalc();
+  LIVING_KEYS.forEach((k) => {
+    const el = livingInputs[k];
+    if (!el) return;
+    el.addEventListener('input', () => {
+      const raw = el.value;
+      if (raw === '' || raw == null) {
+        state.housing.items[k] = '';
+      } else {
+        const v = Math.max(0, Math.min(500, round1(Number(raw) || 0)));
+        state.housing.items[k] = v === 0 ? '' : String(v);
+      }
+      save(KEYS.housing, state.housing);
+      renderCalc();
+    });
+    el.addEventListener('change', () => {
+      const v = Math.max(0, Math.min(500, round1(Number(el.value) || 0)));
+      state.housing.items[k] = v === 0 ? '' : String(v);
+      el.value = v === 0 ? '' : String(v);
+      save(KEYS.housing, state.housing);
+      renderCalc();
+    });
   });
 
-  livingInput.addEventListener('input', (e) => {
-    const v = Math.max(0, Math.min(500, Number(e.target.value) || 0));
-    state.housing.living = v;
-    save(KEYS.housing, state.housing);
-    livingRange.value = String(Math.min(150, v));
-    updateSliderFill(livingRange);
-    $('#livingPill').textContent = won(v);
-    renderCalc();
-  });
+  /* 선택한 대학의 공식 입학처 링크 (장학금 안내 카드) */
+  function renderScholarshipUniv() {
+    const nameEl = $('#schUnivName');
+    const descEl = $('#schUnivDesc');
+    const linkEl = $('#schUnivLink');
+    const linksEl = $('#schUnivLinks');
+    if (!nameEl || !descEl || !linkEl) return;
+    const raw = (state.calc.univ || '').trim();
+    const u = raw ? findUniversity(raw) : null;
+    if (u && u.site) {
+      nameEl.textContent = '교내 장학금 · ' + u.name;
+      descEl.textContent = '성적·면학·신입생 장학금 안내는 대학 입학처·장학 페이지에서 확인하세요';
+      linkEl.href = u.site;
+      linkEl.textContent = u.name + ' 공식 입학처 ↗';
+      linkEl.setAttribute('aria-label', u.name + ' 공식 입학처 새 창으로 열기');
+      linkEl.hidden = false;
+      if (linksEl) linksEl.hidden = false;
+    } else {
+      nameEl.textContent = '교내 장학금 (성적·면학·신입생)';
+      descEl.textContent = (raw && !u)
+        ? '선택한 대학의 공식 입학처·장학 안내는 대학 홈페이지에서 확인하세요'
+        : '① 탭에서 대학을 고르면 그 대학 공식 입학처 링크가 여기에 표시돼요';
+      linkEl.hidden = true;
+      if (linksEl) linksEl.hidden = true;
+    }
+  }
 
   /* ---------------- ③ 체크리스트 ---------------- */
   const todoList = $('#todoList');
@@ -842,7 +903,7 @@
     },
     {
       icon: 'calc', title: '2단계 · 장학금·생활비 자동 계산',
-      body: "원하는 대학을 누르면(또는 '장학금 계산' 탭으로 가면) 등록금이 자동으로 들어가요. 구간을 몰라도 '내 구간 모르겠어요'로 30초 만에 계산할 수 있고, 기숙사·생활비까지 한 번에 합산됩니다."
+      body: "원하는 대학을 누르면(또는 '장학금 계산' 탭으로 가면) 등록금이 자동으로 들어가요. 구간을 몰라도 '내 구간 모르겠어요'로 30초 만에 계산할 수 있고, 기숙사·월세에 교통비·식비·통신비 같은 생활비까지 항목별로 넣어 한 번에 합산됩니다."
     },
     {
       icon: 'check', title: '3단계 · 체크리스트 & 바탕화면 아이콘 설치',
