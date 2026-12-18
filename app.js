@@ -792,6 +792,90 @@
     toast('기본 항목으로 되돌렸어요');
   });
 
+  /* ---------------- 첫 방문 튜토리얼 ---------------- */
+  const TUT_KEY = 'ca27.tutorialDone';
+  const tutorialModal = $('#tutorialModal');
+  const tutStepPill = $('#tutStepPill');
+  const tutVisual = $('#tutVisual');
+  const tutTitle = $('#tutTitle');
+  const tutBody = $('#tutBody');
+  const tutPrev = $('#tutPrev');
+  const tutNext = $('#tutNext');
+  const tutStart = $('#tutStart');
+  const tutNever = $('#tutNever');
+  let tutIndex = 0;
+
+  const TUT_ICONS = {
+    cut: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6" stroke="currentColor" stroke-width="2"/><path d="m15.4 15.4 4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    calc: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="3" width="15" height="18" rx="3" stroke="currentColor" stroke-width="2"/><path d="M8 7.5h8M8.5 12h2m3 0h2M8.5 16.5h2m3 0h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="m8 12.3 2.7 2.7L16 9.7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+  const TUT_STEPS = [
+    {
+      icon: 'cut', title: '1단계 · 입결 참고',
+      body: '수능 백분위 막대를 움직이거나 학교·학과를 검색해 보세요. 작년 합격자 70% 컷과 내 점수를 비교해 여유/적정/도전을 보여줍니다.'
+    },
+    {
+      icon: 'calc', title: '2단계 · 장학금·생활비 자동 계산',
+      body: "원하는 대학을 누르면(또는 '장학금 계산' 탭으로 가면) 등록금이 자동으로 들어가요. 구간을 몰라도 '내 구간 모르겠어요'로 30초 만에 계산할 수 있고, 기숙사·생활비까지 한 번에 합산됩니다."
+    },
+    {
+      icon: 'check', title: '3단계 · 체크리스트 & 바탕화면 아이콘 설치',
+      body: '할 일을 체크하면 내 폰에만 안전하게 저장(외부 유출 0)됩니다. 체크리스트 맨 아래 <b>[홈 화면에 앱으로 설치하기]</b>를 누르면 폰 바탕화면에 앱 아이콘이 생겨 언제든 바로 열 수 있어요!'
+    }
+  ];
+
+  function tutorialSeen() {
+    try { return localStorage.getItem(TUT_KEY) !== null; } catch (e) { return true; }
+  }
+  function setTutorialSeen(seen) {
+    try {
+      if (seen) localStorage.setItem(TUT_KEY, '1');
+      else localStorage.removeItem(TUT_KEY);
+    } catch (e) { /* 저장 불가 환경 무시 */ }
+  }
+
+  function renderTutorial() {
+    const step = TUT_STEPS[tutIndex];
+    const last = tutIndex === TUT_STEPS.length - 1;
+    tutStepPill.textContent = (tutIndex + 1) + ' / ' + TUT_STEPS.length;
+    $$('#tutDots span').forEach((dot, i) => dot.classList.toggle('on', i === tutIndex));
+    tutVisual.innerHTML = TUT_ICONS[step.icon] || '';
+    tutTitle.textContent = step.title;
+    tutBody.innerHTML = step.body;
+    tutPrev.hidden = tutIndex === 0;
+    tutNext.hidden = last;
+    tutStart.hidden = !last;
+  }
+
+  function openTutorial() {
+    tutIndex = 0;
+    tutNever.checked = true;
+    renderTutorial();
+    if (!installModal.hidden) installModal.hidden = true;
+    tutorialModal.hidden = false;
+    (tutNext.hidden ? tutStart : tutNext).focus();
+  }
+
+  function closeTutorial() {
+    setTutorialSeen(tutNever.checked);
+    tutorialModal.hidden = true;
+  }
+
+  $$('.js-tut-open').forEach((btn) => btn.addEventListener('click', openTutorial));
+  tutPrev.addEventListener('click', () => {
+    if (tutIndex > 0) { tutIndex -= 1; renderTutorial(); }
+  });
+  tutNext.addEventListener('click', () => {
+    if (tutIndex < TUT_STEPS.length - 1) { tutIndex += 1; renderTutorial(); }
+  });
+  tutStart.addEventListener('click', () => {
+    closeTutorial();
+    toast('튜토리얼을 마쳤어요. 이제 시작해 보세요!');
+  });
+  $('#tutClose').addEventListener('click', closeTutorial);
+  tutorialModal.addEventListener('click', (e) => { if (e.target === tutorialModal) closeTutorial(); });
+
   /* ---------------- 설치 안내 ---------------- */
   let deferredPrompt = null;
   const installModal = $('#installModal');
@@ -837,7 +921,9 @@
   $('#installClose').addEventListener('click', () => { installModal.hidden = true; $('#installBtn').focus(); });
   installModal.addEventListener('click', (e) => { if (e.target === installModal) installModal.hidden = true; });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !installModal.hidden) installModal.hidden = true;
+    if (e.key !== 'Escape') return;
+    if (!tutorialModal.hidden) closeTutorial();
+    else if (!installModal.hidden) installModal.hidden = true;
   });
 
   /* ---------------- 안내 배너 ---------------- */
@@ -888,6 +974,9 @@
     renderChecklist();
 
     setView('cut', { scroll: false });
+
+    // 첫 방문이면 튜토리얼을 자동으로 띄웁니다 (ca27.tutorialDone 없을 때)
+    if (!tutorialSeen()) openTutorial();
   }
 
   init();

@@ -11,7 +11,7 @@ styles.css      디자인 (Pretendard, 짙은 그린 #0D6E4F, 라이트 테마)
 app.js          탭 전환·필터·계산·체크리스트·설치 안내 로직
 data.js         내장 데이터 (대학·학과 94개, 2027 국가장학금 단가, 기본 체크리스트)
 manifest.json   PWA 매니페스트
-sw.js           서비스 워커 (오프라인 캐시, v1.0.1)
+sw.js           서비스 워커 (오프라인 캐시, v1.0.2)
 privacy.html    개인정보처리방침
 icons/          앱 아이콘 (192 / 512)
 fonts/          Pretendard 가변 폰트 (자가 호스팅, 외부 CDN 미사용)
